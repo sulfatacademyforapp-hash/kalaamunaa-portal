@@ -1,0 +1,6 @@
+{
+  "name": "Kalaamunaa",
+  "description": "Platform kursus bahasa Arab online bilingual (Indonesia & English) dengan Video Model Kelas, katalog kursus, Portal E-Course berbasis video dan kuis, serta Portal Mudarris terhubung ke Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
