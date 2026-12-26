@@ -43,16 +43,6 @@ export function ECoursePortal({
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [showFinalPanel, setShowFinalPanel] = useState(false);
 
-  const demoStudentExists = useMemo(
-    () =>
-      db.students.some(
-        (s) =>
-          s.email.toLowerCase() === 'peserta@kalaamunaa.id' &&
-          s.classCode.toUpperCase() === 'KLM-NAHWU-01'
-      ),
-    [db.students]
-  );
-
   const activeStudent: Student | null = useMemo(
     () => db.students.find((s) => s.id === activeStudentId) || null,
     [db.students, activeStudentId]
@@ -321,26 +311,6 @@ export function ECoursePortal({
           <p className="mt-5 text-xs text-[#525370] leading-relaxed">
             {t.ecourse.loginHelper}
           </p>
-
-          {demoStudentExists && (
-            <div className="mt-6 pt-5 border-t border-[#E2E4F0]">
-              <p className="text-xs font-semibold text-[#0F025F]">
-                {t.ecourse.demoHintTitle}
-              </p>
-              <p className="text-xs text-[#525370] mt-1">{t.ecourse.demoHintBody}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmailInput('peserta@kalaamunaa.id');
-                  setCodeInput('KLM-NAHWU-01');
-                  setLoginError('');
-                }}
-                className="mt-2.5 text-xs font-semibold text-[#0F025F] underline underline-offset-4 hover:text-[#180878] cursor-pointer"
-              >
-                {t.ecourse.useDemoBtn}
-              </button>
-            </div>
-          )}
         </div>
       </section>
     );

@@ -100,9 +100,6 @@ export interface Translations {
     enterBtn: string;
     loginError: string;
     loginHelper: string;
-    demoHintTitle: string;
-    demoHintBody: string;
-    useDemoBtn: string;
     welcomeBack: string;
     logout: string;
     yourCourses: string;
@@ -430,9 +427,6 @@ export const translations: Record<Lang, Translations> = {
       loginError: 'Email atau kode kelas tidak ditemukan. Pastikan data sesuai pendaftaran dari Mudarris.',
       loginHelper:
         'Belum punya akses? Silakan beli paket kursus di halaman utama atau hubungi Mudarris melalui WhatsApp.',
-      demoHintTitle: 'Ingin mencoba tampilan ruang belajar?',
-      demoHintBody: 'Gunakan akun contoh: peserta@kalaamunaa.id dengan kode KLM-NAHWU-01',
-      useDemoBtn: 'Isi Akun Contoh',
       welcomeBack: 'Assalamualaikum,',
       logout: 'Keluar',
       yourCourses: 'Kursus Anda',
@@ -765,9 +759,6 @@ export const translations: Record<Lang, Translations> = {
       loginError: 'Email or class code not found. Please verify the details provided by your Mudarris.',
       loginHelper:
         'Not enrolled yet? Select a course on the main page or reach out to our Mudarris on WhatsApp.',
-      demoHintTitle: 'Want to preview the classroom?',
-      demoHintBody: 'Try demo account: peserta@kalaamunaa.id with code KLM-NAHWU-01',
-      useDemoBtn: 'Fill Demo Account',
       welcomeBack: 'Assalamualaikum,',
       logout: 'Sign Out',
       yourCourses: 'Your Courses',
