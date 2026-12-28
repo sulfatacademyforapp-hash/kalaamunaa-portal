@@ -428,18 +428,18 @@ export function ECoursePortal({
     activeLessonIndex < courseLessons.length - 1;
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-[#F7F8FC]">
+    <section className="min-h-[calc(100vh-4rem)] w-full overflow-x-clip bg-[#F7F8FC]">
       {/* Student Top Bar */}
       <div className="bg-[#0F025F] text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs text-[#DFBD77]">
+          <div className="min-w-0">
+            <p className="text-xs text-[#DFBD77] break-words">
               {t.ecourse.welcomeBack}{' '}
               <span className="font-semibold text-white">{activeStudent.name}</span>
               <span aria-hidden="true"> · </span>
               <span className="tabular-nums">{activeStudent.classCode}</span>
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold mt-1">
+            <h1 className="text-xl sm:text-2xl font-bold mt-1 break-words">
               {currentCourse
                 ? lang === 'en'
                   ? currentCourse.titleEn
@@ -507,7 +507,7 @@ export function ECoursePortal({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left / Main Stage: Video Player + Controls OR Final Certificate Panel */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8 min-w-0 space-y-6">
               {!effectiveShowFinalPanel && activeLesson ? (
                 <>
                   <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#0A0140] border border-[#E2E4F0]">

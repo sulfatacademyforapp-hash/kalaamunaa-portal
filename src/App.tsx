@@ -225,7 +225,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FC] text-[#111026]">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#F7F8FC] text-[#111026]">
       <Navbar
         activeView={activeView}
         onNavigate={handleNavigate}
@@ -236,7 +236,7 @@ export default function App() {
         t={t}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 w-full min-w-0">
         {activeView === 'home' && (
           <HomePage
             db={db}

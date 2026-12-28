@@ -77,26 +77,26 @@ export function HomePage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FC]">
       {/* 1. Hero Section — Royal Midnight Indigo (#0F025F) matching Kalaamunaa logo */}
-      <section className="bg-[#0F025F] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="font-arabic text-xl sm:text-2xl text-[#DFBD77] mb-5" dir="rtl">
+      <section className="w-full bg-[#0F025F] text-white overflow-x-clip">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 min-w-0 flex flex-col justify-center">
+              <p className="font-arabic text-xl sm:text-2xl text-[#DFBD77] mb-4 sm:mb-5" dir="rtl">
                 {t.hero.arabicGreeting}
               </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-[3.1rem] font-bold tracking-tight leading-[1.12] text-white max-w-xl">
+              <h1 className="text-[1.85rem] sm:text-4xl lg:text-[3.1rem] font-bold tracking-tight leading-[1.15] text-white max-w-xl break-words">
                 {lang === 'en' ? db.settings.heroTaglineEn : db.settings.heroTaglineId}
               </h1>
-              <p className="mt-5 text-base sm:text-lg text-[#D5D7EE] leading-relaxed max-w-xl">
+              <p className="mt-4 sm:mt-5 text-[15px] sm:text-lg text-[#D5D7EE] leading-relaxed max-w-xl">
                 {lang === 'en' ? db.settings.heroDescriptionEn : db.settings.heroDescriptionId}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => onNavigate('home', 'courses')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#0F025F] bg-white rounded-lg hover:bg-[#ECEEF9] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#0F025F] bg-white rounded-lg hover:bg-[#ECEEF9] transition-colors cursor-pointer"
                 >
                   <span>{t.hero.ctaPrimary}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -104,15 +104,15 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => onNavigate('ecourse')}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold text-white border border-white/30 rounded-lg hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white border border-white/30 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   {t.hero.ctaSecondary}
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 relative">
-              <div className="relative h-full min-h-[300px] lg:min-h-[420px] rounded-xl overflow-hidden border border-white/15 bg-[#0A0140]">
+            <div className="lg:col-span-6 min-w-0 relative">
+              <div className="relative h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[420px] aspect-[4/3] lg:aspect-auto w-full rounded-xl overflow-hidden border border-white/15 bg-[#0A0140]">
                 <SafeImage
                   src={resolveDisplayImageUrl(db.settings.heroImageUrl) || HERO_IMAGE}
                   alt="Kalaamunaa Arabic Study Space"
@@ -123,16 +123,18 @@ export function HomePage({
                   className="absolute inset-0 bg-gradient-to-t from-[#0A0140]/85 via-[#0A0140]/15 to-transparent"
                   aria-hidden="true"
                 />
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 bg-[#0F025F]/95 backdrop-blur-sm border border-white/20 rounded-xl p-2.5 pr-5">
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5 max-w-full bg-[#0F025F]/95 backdrop-blur-sm border border-white/20 rounded-xl p-2 pr-4 sm:p-2.5 sm:pr-5">
                     <img
                       src={KALAAMUNAA_LOGO}
                       alt="Kalaamunaa Logo"
-                      className="w-12 h-12 rounded-lg object-cover bg-[#0F025F] shrink-0"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover bg-[#0F025F] shrink-0"
                     />
-                    <div>
-                      <p className="text-sm font-bold text-white leading-tight">Kalaamunaa</p>
-                      <p className="font-arabic text-xs text-[#DFBD77] mt-0.5" dir="rtl">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-white leading-tight truncate">
+                        Kalaamunaa
+                      </p>
+                      <p className="font-arabic text-xs text-[#DFBD77] mt-0.5 truncate" dir="rtl">
                         لتعليم اللغة العربية
                       </p>
                     </div>
@@ -380,9 +382,9 @@ export function HomePage({
             </div>
 
             {/* Interactive Controls: Language Filter */}
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 max-w-full">
               <div
-                className="flex items-center bg-white border border-[#E2E4F0] rounded-lg p-1"
+                className="flex flex-wrap items-center gap-1 bg-white border border-[#E2E4F0] rounded-lg p-1 max-w-full"
                 role="group"
                 aria-label="Filter by language"
               >
@@ -391,7 +393,7 @@ export function HomePage({
                     key={option}
                     type="button"
                     onClick={() => setLangFilter(option)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       langFilter === option
                         ? 'bg-[#0F025F] text-white'
                         : 'text-[#525370] hover:text-[#0F025F]'
@@ -507,11 +509,11 @@ export function HomePage({
                             </p>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
                             <button
                               type="button"
                               onClick={() => handleAddClick(course)}
-                              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer min-h-[40px] ${
+                              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer min-h-[40px] ${
                                 isAdded
                                   ? 'bg-[#ECEEF9] text-[#0F025F] border-[#0F025F]'
                                   : 'bg-white text-[#0F025F] border-[#C9CCE0] hover:bg-[#F4F5FB]'
@@ -519,12 +521,12 @@ export function HomePage({
                             >
                               {isAdded ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5" />
+                                  <Check className="w-3.5 h-3.5 shrink-0" />
                                   <span>{t.courses.addedToCart}</span>
                                 </>
                               ) : (
                                 <>
-                                  <ShoppingBag className="w-3.5 h-3.5" />
+                                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
                                   <span>{t.courses.addToCart}</span>
                                 </>
                               )}
@@ -533,10 +535,10 @@ export function HomePage({
                             <button
                               type="button"
                               onClick={() => onBuyNow(course)}
-                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
                             >
                               <span>{t.courses.buyNow}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                             </button>
                           </div>
                         </div>
@@ -606,20 +608,20 @@ export function HomePage({
               {t.ctaBanner.subtitle}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
             <button
               type="button"
               onClick={() => onNavigate('ecourse')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#0F025F] bg-white rounded-lg hover:bg-[#ECEEF9] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#0F025F] bg-white rounded-lg hover:bg-[#ECEEF9] transition-colors cursor-pointer"
             >
-              {t.ctaBanner.ecourseBtn}
-              <ArrowRight className="w-4 h-4" />
+              <span>{t.ctaBanner.ecourseBtn}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
             <a
               href={whatsappDirectHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold text-white border border-white/30 rounded-lg hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white border border-white/30 rounded-lg hover:bg-white/10 transition-colors"
             >
               {t.ctaBanner.whatsappBtn}
             </a>

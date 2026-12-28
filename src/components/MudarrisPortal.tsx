@@ -174,11 +174,11 @@ export function MudarrisPortal({
   ];
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-[#F7F8FC]">
+    <section className="min-h-[calc(100vh-4rem)] w-full overflow-x-clip bg-[#F7F8FC]">
       {/* Simple Mudarris Header (no purchase notifications) */}
       <div className="bg-[#0F025F] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3.5 min-w-0">
             <img
               src={KALAAMUNAA_LOGO}
               alt="Kalaamunaa"
