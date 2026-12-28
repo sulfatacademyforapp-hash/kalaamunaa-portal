@@ -19,6 +19,7 @@ import {
 import { Navbar } from './components/Navbar';
 import { HomePage } from './components/HomePage';
 import { CartDrawer } from './components/CartDrawer';
+import { CheckoutModal } from './components/CheckoutModal';
 import { ECoursePortal } from './components/ECoursePortal';
 import { MudarrisPortal } from './components/MudarrisPortal';
 
@@ -51,6 +52,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(readInitialLang);
   const [cart, setCart] = useState<CartItem[]>(readInitialCart);
   const [cartOpen, setCartOpen] = useState(false);
+  const [buyNowCourse, setBuyNowCourse] = useState<Course | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const dbRef = useRef<AppDatabase>(db);
   const toastTimerRef = useRef<number | null>(null);
@@ -240,9 +242,7 @@ export default function App() {
             db={db}
             lang={lang}
             onAddToCart={handleAddToCart}
-            onBuyNow={() => {
-              // Anchor opens WhatsApp directly; no notification inside Mudarris portal
-            }}
+            onBuyNow={(course) => setBuyNowCourse(course)}
             onNavigate={handleNavigate}
             t={t}
           />
@@ -279,6 +279,15 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
+        t={t}
+      />
+
+      <CheckoutModal
+        course={buyNowCourse}
+        courses={db.courses}
+        lang={lang}
+        whatsappNumber={db.settings.whatsappNumber}
+        onClose={() => setBuyNowCourse(null)}
         t={t}
       />
 

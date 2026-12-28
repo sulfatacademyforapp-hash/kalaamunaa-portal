@@ -15,7 +15,6 @@ import {
 import { Translations } from '../i18n/translations';
 import { HERO_IMAGE, KALAAMUNAA_LOGO } from '../data/seed';
 import {
-  buildWhatsAppCheckoutUrl,
   formatPrice,
   getSafeHref,
   getYouTubeEmbedUrl,
@@ -421,11 +420,6 @@ export function HomePage({
                 const level = lang === 'en' ? course.levelEn : course.levelId;
                 const lessonCount = db.lessons.filter((l) => l.courseId === course.id).length;
                 const courseCurrency = course.currency === 'USD' ? 'USD' : 'IDR';
-                const singleBuyUrl = buildWhatsAppCheckoutUrl(
-                  [{ courseId: course.id, quantity: 1 }],
-                  db.courses,
-                  db.settings.whatsappNumber
-                );
                 const isAdded = justAddedId === course.id;
 
                 return (
@@ -535,16 +529,14 @@ export function HomePage({
                               )}
                             </button>
 
-                            <a
-                              href={singleBuyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              type="button"
                               onClick={() => onBuyNow(course)}
-                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors whitespace-nowrap min-h-[40px]"
+                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors whitespace-nowrap min-h-[40px] cursor-pointer"
                             >
                               <span>{t.courses.buyNow}</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
                       </div>

@@ -1,4 +1,4 @@
-import { Course, CartItem, Currency } from '../types';
+import { CartItem, CheckoutClassType, Course, Currency } from '../types';
 
 export const DEFAULT_WHATSAPP_NUMBER = '6282311776535';
 
@@ -142,14 +142,18 @@ export function computeCartTotals(
 
 export function buildWhatsAppCheckoutMessage(
   items: CartItem[],
-  courses: Course[]
+  courses: Course[],
+  classType: CheckoutClassType = 'id'
 ): string {
+  const isInternational = classType === 'international';
   const resolved = items
     .map((item) => {
       const course = courses.find((c) => c.id === item.courseId);
       if (!course || item.quantity <= 0) return null;
       const cur: Currency = course.currency === 'USD' ? 'USD' : 'IDR';
-      const labelName = course.titleId || course.titleEn;
+      const labelName = isInternational
+        ? course.titleEn || course.titleId
+        : course.titleId || course.titleEn;
       return {
         course,
         labelName,
@@ -168,6 +172,10 @@ export function buildWhatsAppCheckoutMessage(
     return `${qtyPrefix}${entry.labelName} x ${formatPrice(entry.unitPrice, entry.currency)}`;
   });
 
+  if (isInternational) {
+    return `Assalamualaikum Yaa Mudarris, I would like to purchase the course package (International Class): ${parts.join(', ')} *Total : ${formatTotalsByCurrency(totals)}*`;
+  }
+
   return `Assalamualaikum Yaa Mudarris, saya ingin membeli paket kursus ${parts.join(', ')} *Total : ${formatTotalsByCurrency(totals)}*`;
 }
 
@@ -181,10 +189,11 @@ export function normalizeWhatsAppNumber(num: string): string {
 export function buildWhatsAppCheckoutUrl(
   items: CartItem[],
   courses: Course[],
-  whatsappNumber = DEFAULT_WHATSAPP_NUMBER
+  whatsappNumber = DEFAULT_WHATSAPP_NUMBER,
+  classType: CheckoutClassType = 'id'
 ): string {
   const phone = normalizeWhatsAppNumber(whatsappNumber);
-  const message = buildWhatsAppCheckoutMessage(items, courses);
+  const message = buildWhatsAppCheckoutMessage(items, courses, classType);
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

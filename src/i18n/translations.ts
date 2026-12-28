@@ -88,6 +88,13 @@ export interface Translations {
     remove: string;
     clearCart: string;
     close: string;
+    selectClassLabel: string;
+    classIdOption: string;
+    classIdDesc: string;
+    classIntlOption: string;
+    classIntlDesc: string;
+    selectClassHint: string;
+    buyNowTitle: string;
   };
   ecourse: {
     badge: string;
@@ -416,6 +423,13 @@ export const translations: Record<Lang, Translations> = {
       remove: 'Hapus',
       clearCart: 'Kosongkan',
       close: 'Tutup',
+      selectClassLabel: 'Pilih jenis kelas sebelum mengirim pesan',
+      classIdOption: 'Kelas Berbahasa Indonesia',
+      classIdDesc: 'Pesan pembelian akan dikirim dalam Bahasa Indonesia',
+      classIntlOption: 'International Class',
+      classIntlDesc: 'Order message will be sent in English',
+      selectClassHint: 'Pilih Kelas Berbahasa Indonesia atau International Class terlebih dahulu untuk mengaktifkan tombol pesan WhatsApp.',
+      buyNowTitle: 'Konfirmasi Pembelian Kursus',
     },
     ecourse: {
       badge: 'Portal E-Course',
@@ -751,6 +765,13 @@ export const translations: Record<Lang, Translations> = {
       remove: 'Remove',
       clearCart: 'Clear',
       close: 'Close',
+      selectClassLabel: 'Choose your class option before sending',
+      classIdOption: 'Kelas Berbahasa Indonesia',
+      classIdDesc: 'Pesan pembelian akan dikirim dalam Bahasa Indonesia',
+      classIntlOption: 'International Class',
+      classIntlDesc: 'Order message will be sent in English',
+      selectClassHint: 'Please select Kelas Berbahasa Indonesia or International Class first to enable the WhatsApp order button.',
+      buyNowTitle: 'Confirm Course Purchase',
     },
     ecourse: {
       badge: 'E-Course Portal',

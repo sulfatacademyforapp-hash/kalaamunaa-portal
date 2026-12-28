@@ -2,6 +2,7 @@ export type Lang = 'id' | 'en';
 export type Currency = 'IDR' | 'USD';
 export type ActiveView = 'home' | 'ecourse' | 'mudarris';
 export type CourseLanguage = 'id' | 'en' | 'both';
+export type CheckoutClassType = 'id' | 'international';
 
 export interface Lesson {
   id: string;
