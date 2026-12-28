@@ -22,6 +22,18 @@ import { Translations } from '../i18n/translations';
 import { KALAAMUNAA_LOGO } from '../data/seed';
 import { getSafeHref, getVideoEmbedUrl } from '../utils/url';
 
+function getMaxUnlockedIndex(
+  lessons: { id: string }[],
+  watchedIds: string[],
+  quizDoneIds: string[]
+): number {
+  if (lessons.length === 0) return -1;
+  const firstIncomplete = lessons.findIndex(
+    (l) => !watchedIds.includes(l.id) || !quizDoneIds.includes(l.id)
+  );
+  return firstIncomplete === -1 ? lessons.length - 1 : firstIncomplete;
+}
+
 interface ECoursePortalProps {
   db: AppDatabase;
   lang: Lang;
@@ -98,14 +110,30 @@ export function ECoursePortal({
         p.studentEmail.toLowerCase() === student.email.toLowerCase() &&
         p.courseId === course.id
     );
-    if (prog?.lastLessonId && lessons.some((l) => l.id === prog.lastLessonId)) {
-      return prog.lastLessonId;
-    }
-    const firstUnwatched = lessons.find(
-      (l) => !prog?.watchedLessonIds.includes(l.id)
+    const maxUnlocked = getMaxUnlockedIndex(
+      lessons,
+      prog?.watchedLessonIds || [],
+      prog?.completedQuizLessonIds || []
     );
-    return firstUnwatched ? firstUnwatched.id : lessons[lessons.length - 1].id;
+
+    if (prog?.lastLessonId) {
+      const lastIdx = lessons.findIndex((l) => l.id === prog.lastLessonId);
+      if (lastIdx >= 0 && lastIdx <= maxUnlocked) {
+        return prog.lastLessonId;
+      }
+    }
+    return maxUnlocked >= 0 ? lessons[maxUnlocked].id : lessons[0].id;
   };
+
+  const maxUnlockedIndex = useMemo(
+    () =>
+      getMaxUnlockedIndex(
+        courseLessons,
+        currentProgress?.watchedLessonIds || [],
+        currentProgress?.completedQuizLessonIds || []
+      ),
+    [courseLessons, currentProgress]
+  );
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,6 +177,8 @@ export function ECoursePortal({
   };
 
   const handleSelectLesson = (lessonId: string) => {
+    const targetIdx = courseLessons.findIndex((l) => l.id === lessonId);
+    if (targetIdx < 0 || targetIdx > maxUnlockedIndex) return;
     setSelectedLessonId(lessonId);
     setShowFinalPanel(false);
     if (currentProgress) {
@@ -162,6 +192,9 @@ export function ECoursePortal({
 
   const handleToggleWatched = (lessonId: string) => {
     if (!currentProgress) return;
+    const idx = courseLessons.findIndex((l) => l.id === lessonId);
+    if (idx < 0 || idx > maxUnlockedIndex) return;
+
     const isAlreadyWatched = currentProgress.watchedLessonIds.includes(lessonId);
     const updatedWatched = isAlreadyWatched
       ? currentProgress.watchedLessonIds.filter((id) => id !== lessonId)
@@ -173,12 +206,23 @@ export function ECoursePortal({
       : currentProgress.completedQuizLessonIds;
     const updatedEvaluation = isAlreadyWatched ? false : currentProgress.evaluationDone;
 
-    // Automatically point lastLessonId to next lesson when marking watched
-    let nextLast = lessonId;
-    if (!isAlreadyWatched) {
-      const idx = courseLessons.findIndex((l) => l.id === lessonId);
-      if (idx >= 0 && idx + 1 < courseLessons.length) {
-        nextLast = courseLessons[idx + 1].id;
+    // Keep lastLessonId on this lesson until BOTH video and quiz are done; clamp if unmarking
+    const newMaxUnlocked = getMaxUnlockedIndex(courseLessons, updatedWatched, updatedQuizzes);
+    const currentLastIdx = courseLessons.findIndex(
+      (l) => l.id === currentProgress.lastLessonId
+    );
+    const nextLast =
+      isAlreadyWatched || currentLastIdx < 0 || currentLastIdx > newMaxUnlocked
+        ? courseLessons[Math.min(idx, Math.max(0, newMaxUnlocked))]?.id || lessonId
+        : lessonId;
+
+    if (isAlreadyWatched) {
+      setShowFinalPanel(false);
+      if (selectedLessonId) {
+        const selIdx = courseLessons.findIndex((l) => l.id === selectedLessonId);
+        if (selIdx > newMaxUnlocked && newMaxUnlocked >= 0) {
+          setSelectedLessonId(courseLessons[newMaxUnlocked].id);
+        }
       }
     }
 
@@ -194,18 +238,41 @@ export function ECoursePortal({
 
   const handleToggleQuizDone = (lessonId: string) => {
     if (!currentProgress) return;
+    const idx = courseLessons.findIndex((l) => l.id === lessonId);
+    if (idx < 0 || idx > maxUnlockedIndex) return;
     if (!currentProgress.watchedLessonIds.includes(lessonId)) return;
+
     const isDone = currentProgress.completedQuizLessonIds.includes(lessonId);
     const updatedQuizzes = isDone
       ? currentProgress.completedQuizLessonIds.filter((id) => id !== lessonId)
       : [...currentProgress.completedQuizLessonIds, lessonId];
     const updatedEvaluation = isDone ? false : currentProgress.evaluationDone;
 
+    const newMaxUnlocked = getMaxUnlockedIndex(
+      courseLessons,
+      currentProgress.watchedLessonIds,
+      updatedQuizzes
+    );
+
+    let nextLast = lessonId;
+    if (!isDone && idx + 1 < courseLessons.length && idx + 1 <= newMaxUnlocked) {
+      nextLast = courseLessons[idx + 1].id;
+    } else if (isDone && newMaxUnlocked >= 0) {
+      nextLast = courseLessons[Math.min(idx, newMaxUnlocked)].id;
+      setShowFinalPanel(false);
+      if (selectedLessonId) {
+        const selIdx = courseLessons.findIndex((l) => l.id === selectedLessonId);
+        if (selIdx > newMaxUnlocked) {
+          setSelectedLessonId(courseLessons[newMaxUnlocked].id);
+        }
+      }
+    }
+
     onUpdateProgress({
       ...currentProgress,
       completedQuizLessonIds: updatedQuizzes,
       evaluationDone: updatedEvaluation,
-      lastLessonId: lessonId,
+      lastLessonId: nextLast,
       updatedAt: new Date().toISOString(),
     });
   };
@@ -317,15 +384,20 @@ export function ECoursePortal({
   }
 
   // --- AUTHENTICATED CLASSROOM VIEW ---
-  const activeLesson =
-    courseLessons.find((l) => l.id === selectedLessonId) || courseLessons[0] || null;
-  const activeLessonIndex = activeLesson
-    ? courseLessons.findIndex((l) => l.id === activeLesson.id)
-    : -1;
-  const embedUrl = activeLesson ? getVideoEmbedUrl(activeLesson.youtubeUrl) : null;
-
   const watchedIds = currentProgress?.watchedLessonIds || [];
   const quizDoneIds = currentProgress?.completedQuizLessonIds || [];
+
+  const rawSelectedIndex = courseLessons.findIndex((l) => l.id === selectedLessonId);
+  const activeLessonIndex =
+    courseLessons.length === 0
+      ? -1
+      : rawSelectedIndex >= 0 && rawSelectedIndex <= maxUnlockedIndex
+      ? rawSelectedIndex
+      : Math.max(0, maxUnlockedIndex);
+  const activeLesson =
+    activeLessonIndex >= 0 ? courseLessons[activeLessonIndex] || null : null;
+  const embedUrl = activeLesson ? getVideoEmbedUrl(activeLesson.youtubeUrl) : null;
+
   const totalSteps = courseLessons.length * 2 + 1; // watch + quiz per lesson + evaluation
   const completedSteps =
     courseLessons.filter((l) => watchedIds.includes(l.id)).length +
@@ -342,11 +414,18 @@ export function ECoursePortal({
   const allQuizzesDone =
     courseLessons.length > 0 &&
     courseLessons.every((l) => quizDoneIds.includes(l.id));
+  const finalUnlocked = allLessonsWatched && allQuizzesDone;
   const certificateUnlocked =
-    allLessonsWatched && allQuizzesDone && !!currentProgress?.evaluationDone;
+    finalUnlocked && !!currentProgress?.evaluationDone;
+  const effectiveShowFinalPanel = showFinalPanel && finalUnlocked;
 
   const isCurrentWatched = activeLesson ? watchedIds.includes(activeLesson.id) : false;
   const isCurrentQuizDone = activeLesson ? quizDoneIds.includes(activeLesson.id) : false;
+  const canGoNextLesson =
+    isCurrentWatched &&
+    isCurrentQuizDone &&
+    activeLessonIndex + 1 <= maxUnlockedIndex &&
+    activeLessonIndex < courseLessons.length - 1;
 
   return (
     <section className="min-h-[calc(100vh-4rem)] bg-[#F7F8FC]">
@@ -429,7 +508,7 @@ export function ECoursePortal({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left / Main Stage: Video Player + Controls OR Final Certificate Panel */}
             <div className="lg:col-span-8 space-y-6">
-              {!showFinalPanel && activeLesson ? (
+              {!effectiveShowFinalPanel && activeLesson ? (
                 <>
                   <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#0A0140] border border-[#E2E4F0]">
                     {embedUrl ? (
@@ -555,11 +634,17 @@ export function ECoursePortal({
                       )}
                     </div>
 
-                    {!isCurrentWatched && (
+                    {!isCurrentWatched ? (
                       <p className="mt-3 text-xs text-[#525370]">
                         {t.ecourse.quizLockedHint}
                       </p>
-                    )}
+                    ) : !isCurrentQuizDone ? (
+                      <p className="mt-3 text-xs text-[#525370]">
+                        {activeLessonIndex < courseLessons.length - 1
+                          ? t.ecourse.nextLessonLockedHint
+                          : t.ecourse.evalLockedHint}
+                      </p>
+                    ) : null}
 
                     {/* Prev / Next Navigation */}
                     <div className="mt-6 pt-5 border-t border-[#E2E4F0] flex items-center justify-between gap-4">
@@ -579,22 +664,27 @@ export function ECoursePortal({
                       {activeLessonIndex < courseLessons.length - 1 ? (
                         <button
                           type="button"
+                          disabled={!canGoNextLesson}
                           onClick={() =>
+                            canGoNextLesson &&
                             handleSelectLesson(courseLessons[activeLessonIndex + 1].id)
                           }
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F025F] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F025F] disabled:text-[#8E90AA] disabled:cursor-not-allowed cursor-pointer"
                         >
+                          {!canGoNextLesson && <Lock className="w-3.5 h-3.5" />}
                           <span>{t.ecourse.nextLesson}</span>
-                          <ChevronRight className="w-4 h-4" />
+                          {canGoNextLesson && <ChevronRight className="w-4 h-4" />}
                         </button>
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setShowFinalPanel(true)}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F025F] cursor-pointer"
+                          disabled={!finalUnlocked}
+                          onClick={() => finalUnlocked && setShowFinalPanel(true)}
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F025F] disabled:text-[#8E90AA] disabled:cursor-not-allowed cursor-pointer"
                         >
+                          {!finalUnlocked && <Lock className="w-3.5 h-3.5" />}
                           <span>{t.ecourse.finalSectionTitle}</span>
-                          <ChevronRight className="w-4 h-4" />
+                          {finalUnlocked && <ChevronRight className="w-4 h-4" />}
                         </button>
                       )}
                     </div>
@@ -793,20 +883,28 @@ export function ECoursePortal({
 
               <div className="divide-y divide-[#E2E4F0] max-h-[520px] overflow-y-auto">
                 {courseLessons.map((lesson, idx) => {
-                  const isActive = !showFinalPanel && activeLesson?.id === lesson.id;
+                  const isUnlocked = idx <= maxUnlockedIndex;
+                  const isActive = !effectiveShowFinalPanel && activeLesson?.id === lesson.id;
                   const watched = watchedIds.includes(lesson.id);
                   const quizDone = quizDoneIds.includes(lesson.id);
                   return (
                     <button
                       key={lesson.id}
                       type="button"
-                      onClick={() => handleSelectLesson(lesson.id)}
-                      className={`w-full text-left px-5 py-4 flex items-start gap-3 transition-colors cursor-pointer ${
-                        isActive ? 'bg-[#F4F5FB]' : 'hover:bg-[#F7F8FC]'
+                      disabled={!isUnlocked}
+                      onClick={() => isUnlocked && handleSelectLesson(lesson.id)}
+                      className={`w-full text-left px-5 py-4 flex items-start gap-3 transition-colors ${
+                        !isUnlocked
+                          ? 'bg-[#F7F8FC]/60 opacity-65 cursor-not-allowed'
+                          : isActive
+                          ? 'bg-[#F4F5FB] cursor-pointer'
+                          : 'hover:bg-[#F7F8FC] cursor-pointer'
                       }`}
                     >
                       <span className="mt-0.5 shrink-0">
-                        {watched && quizDone ? (
+                        {!isUnlocked ? (
+                          <Lock className="w-4 h-4 text-[#8E90AA]" />
+                        ) : watched && quizDone ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                         ) : (
                           <span
@@ -823,19 +921,35 @@ export function ECoursePortal({
                       <div className="min-w-0 flex-1">
                         <p
                           className={`text-sm font-semibold leading-snug ${
-                            isActive ? 'text-[#0F025F]' : 'text-[#111026]'
+                            !isUnlocked
+                              ? 'text-[#6E708B]'
+                              : isActive
+                              ? 'text-[#0F025F]'
+                              : 'text-[#111026]'
                           }`}
                         >
                           {lang === 'en' ? lesson.titleEn : lesson.titleId}
                         </p>
                         <p className="text-xs text-[#525370] mt-1">
-                          <span className={watched ? 'text-emerald-700 font-medium' : ''}>
-                            {watched ? t.ecourse.statusWatched : t.ecourse.statusPending}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span className={quizDone ? 'text-emerald-700 font-medium' : ''}>
-                            {quizDone ? t.ecourse.statusQuizDone : lang === 'en' ? 'Quiz' : 'Kuis'}
-                          </span>
+                          {!isUnlocked ? (
+                            <span className="text-[#8E90AA] font-medium">
+                              {t.ecourse.statusLocked}
+                            </span>
+                          ) : (
+                            <>
+                              <span className={watched ? 'text-emerald-700 font-medium' : ''}>
+                                {watched ? t.ecourse.statusWatched : t.ecourse.statusPending}
+                              </span>
+                              <span aria-hidden="true"> · </span>
+                              <span className={quizDone ? 'text-emerald-700 font-medium' : ''}>
+                                {quizDone
+                                  ? t.ecourse.statusQuizDone
+                                  : lang === 'en'
+                                  ? 'Quiz'
+                                  : 'Kuis'}
+                              </span>
+                            </>
+                          )}
                           {lesson.duration && (
                             <>
                               <span aria-hidden="true"> · </span>
@@ -851,26 +965,41 @@ export function ECoursePortal({
                 {/* Final Evaluation & Certificate Entry */}
                 <button
                   type="button"
-                  onClick={() => setShowFinalPanel(true)}
-                  className={`w-full text-left px-5 py-4 flex items-start gap-3 transition-colors cursor-pointer ${
-                    showFinalPanel ? 'bg-[#F4F5FB]' : 'hover:bg-[#F7F8FC]'
+                  disabled={!finalUnlocked}
+                  onClick={() => finalUnlocked && setShowFinalPanel(true)}
+                  className={`w-full text-left px-5 py-4 flex items-start gap-3 transition-colors ${
+                    !finalUnlocked
+                      ? 'bg-[#F7F8FC]/60 opacity-65 cursor-not-allowed'
+                      : effectiveShowFinalPanel
+                      ? 'bg-[#F4F5FB] cursor-pointer'
+                      : 'hover:bg-[#F7F8FC] cursor-pointer'
                   }`}
                 >
-                  <Award
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      certificateUnlocked ? 'text-emerald-700' : 'text-[#B6862D]'
-                    }`}
-                  />
+                  {!finalUnlocked ? (
+                    <Lock className="w-4 h-4 mt-0.5 shrink-0 text-[#8E90AA]" />
+                  ) : (
+                    <Award
+                      className={`w-4 h-4 mt-0.5 shrink-0 ${
+                        certificateUnlocked ? 'text-emerald-700' : 'text-[#B6862D]'
+                      }`}
+                    />
+                  )}
                   <div>
                     <p
                       className={`text-sm font-semibold ${
-                        showFinalPanel ? 'text-[#0F025F]' : 'text-[#111026]'
+                        !finalUnlocked
+                          ? 'text-[#6E708B]'
+                          : effectiveShowFinalPanel
+                          ? 'text-[#0F025F]'
+                          : 'text-[#111026]'
                       }`}
                     >
                       {t.ecourse.finalSectionTitle}
                     </p>
                     <p className="text-xs text-[#525370] mt-0.5">
-                      {certificateUnlocked
+                      {!finalUnlocked
+                        ? t.ecourse.statusLocked
+                        : certificateUnlocked
                         ? t.ecourse.applyCertificate
                         : `${t.ecourse.openEvaluation} & ${t.ecourse.applyCertificate}`}
                     </p>

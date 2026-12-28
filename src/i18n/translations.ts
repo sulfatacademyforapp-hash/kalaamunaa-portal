@@ -113,6 +113,7 @@ export interface Translations {
     markQuizDone: string;
     quizDoneBadge: string;
     quizLockedHint: string;
+    nextLessonLockedHint: string;
     evalLockedHint: string;
     nextLesson: string;
     prevLesson: string;
@@ -128,6 +129,7 @@ export interface Translations {
     statusWatched: string;
     statusQuizDone: string;
     statusPending: string;
+    statusLocked: string;
     noCoursesAssigned: string;
     noLessonsYet: string;
     syncNote: string;
@@ -238,6 +240,7 @@ export interface Translations {
       classCode: string;
       assignedCourses: string;
       progressCol: string;
+      actionsCol: string;
       searchPlaceholder: string;
       noStudents: string;
       totalStudentsLabel: string;
@@ -440,6 +443,7 @@ export const translations: Record<Lang, Translations> = {
       markQuizDone: 'Tandai Kuis Selesai',
       quizDoneBadge: 'Kuis Selesai',
       quizLockedHint: 'Tonton video dan klik "Sudah Menonton" terlebih dahulu untuk membuka kuis.',
+      nextLessonLockedHint: 'Tonton video materi dan selesaikan kuis latihan terlebih dahulu untuk membuka pelajaran berikutnya.',
       evalLockedHint: 'Selesaikan seluruh video dan kuis terlebih dahulu untuk membuka evaluasi akhir.',
       nextLesson: 'Materi Berikutnya',
       prevLesson: 'Materi Sebelumnya',
@@ -456,6 +460,7 @@ export const translations: Record<Lang, Translations> = {
       statusWatched: 'Ditonton',
       statusQuizDone: 'Kuis Selesai',
       statusPending: 'Belum',
+      statusLocked: 'Terkunci',
       noCoursesAssigned: 'Belum ada kursus yang ditugaskan ke akun ini. Hubungi Mudarris.',
       noLessonsYet: 'Mudarris belum menambahkan video materi untuk kursus ini.',
       syncNote: 'Histori belajar tersimpan otomatis untuk akun Anda.',
@@ -566,6 +571,7 @@ export const translations: Record<Lang, Translations> = {
         classCode: 'Kode Kelas',
         assignedCourses: 'Kursus yang Diikuti',
         progressCol: 'Progres Belajar',
+        actionsCol: 'Aksi',
         searchPlaceholder: 'Cari nama, email, atau kode kelas...',
         noStudents: 'Belum ada peserta terdaftar.',
         totalStudentsLabel: 'Total murid terdaftar',
@@ -772,6 +778,7 @@ export const translations: Record<Lang, Translations> = {
       markQuizDone: 'Mark Quiz Complete',
       quizDoneBadge: 'Quiz Completed',
       quizLockedHint: 'Watch the video and click "Mark as Watched" first to unlock this quiz.',
+      nextLessonLockedHint: 'Watch the video lesson and complete the practice quiz first to unlock the next lesson.',
       evalLockedHint: 'Complete all lesson videos and quizzes first to unlock the final evaluation.',
       nextLesson: 'Next Lesson',
       prevLesson: 'Previous Lesson',
@@ -788,6 +795,7 @@ export const translations: Record<Lang, Translations> = {
       statusWatched: 'Watched',
       statusQuizDone: 'Quiz Done',
       statusPending: 'Pending',
+      statusLocked: 'Locked',
       noCoursesAssigned: 'No courses are assigned to this account yet. Please contact your Mudarris.',
       noLessonsYet: 'No video lessons have been added to this course yet.',
       syncNote: 'Your learning history is automatically saved to your account.',
@@ -898,6 +906,7 @@ export const translations: Record<Lang, Translations> = {
         classCode: 'Class Code',
         assignedCourses: 'Assigned Courses',
         progressCol: 'Progress',
+        actionsCol: 'Actions',
         searchPlaceholder: 'Search name, email, or class code...',
         noStudents: 'No enrolled students yet.',
         totalStudentsLabel: 'Total enrolled students',

@@ -320,6 +320,7 @@ export function StudentsTab({ db, onUpdateDb, onNotify, t }: StudentsTabProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.mudarris.studentsTab.searchPlaceholder}
+            aria-label={t.mudarris.studentsTab.searchPlaceholder}
             className="w-full text-sm outline-none text-[#111026] placeholder:text-[#8E90AA]"
           />
         </div>
@@ -338,7 +339,7 @@ export function StudentsTab({ db, onUpdateDb, onNotify, t }: StudentsTabProps) {
                   <th className="px-4 py-3">{t.mudarris.studentsTab.email}</th>
                   <th className="px-4 py-3">{t.mudarris.studentsTab.classCode}</th>
                   <th className="px-4 py-3">{t.mudarris.studentsTab.progressCol}</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th className="px-4 py-3 text-right">{t.mudarris.studentsTab.actionsCol}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E4F0]">

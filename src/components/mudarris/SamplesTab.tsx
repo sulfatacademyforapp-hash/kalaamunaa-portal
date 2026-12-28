@@ -53,8 +53,12 @@ export function SamplesTab({ db, onUpdateDb, onNotify, t }: SamplesTabProps) {
     e.preventDefault();
     const payload = {
       ...form,
+      titleId: form.titleId.trim(),
       titleEn: form.titleEn.trim() || form.titleId.trim(),
+      subtitleId: form.subtitleId.trim(),
       subtitleEn: form.subtitleEn.trim() || form.subtitleId.trim(),
+      youtubeUrl: form.youtubeUrl.trim(),
+      duration: form.duration.trim(),
     };
 
     if (editingId) {

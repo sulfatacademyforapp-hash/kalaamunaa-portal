@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import {
   ActiveView,
@@ -52,13 +52,31 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(readInitialCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const dbRef = useRef<AppDatabase>(db);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    dbRef.current = db;
+  }, [db]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const t = translations[lang];
 
   const notify = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(message);
-    window.setTimeout(() => {
+    toastTimerRef.current = window.setTimeout(() => {
       setToast((curr) => (curr === message ? null : curr));
+      toastTimerRef.current = null;
     }, 2600);
   }, []);
 
@@ -101,52 +119,52 @@ export default function App() {
 
   const handleUpdateDb = useCallback(
     (updater: (prev: AppDatabase) => AppDatabase) => {
-      setDb((prev) => {
-        const next = updater(prev);
-        saveLocalDatabase(next);
-        if (next.settings.appsScriptUrl) {
-          pushToGoogleSheets(next.settings.appsScriptUrl, next)
-            .then((savedAt) => {
-              setDb((latest) => {
-                const updated = { ...latest, lastSyncedAt: savedAt };
-                saveLocalDatabase(updated);
-                return updated;
-              });
-            })
-            .catch(() => {
-              // Keep local save intact if sync fails temporarily
-            });
-        }
-        return next;
-      });
+      const next = updater(dbRef.current);
+      dbRef.current = next;
+      saveLocalDatabase(next);
+      setDb(next);
+
+      if (next.settings.appsScriptUrl) {
+        pushToGoogleSheets(next.settings.appsScriptUrl, next)
+          .then((savedAt) => {
+            const updated: AppDatabase = { ...dbRef.current, lastSyncedAt: savedAt };
+            dbRef.current = updated;
+            saveLocalDatabase(updated);
+            setDb(updated);
+          })
+          .catch(() => {
+            // Keep local save intact if sync fails temporarily
+          });
+      }
     },
     []
   );
 
   const handleReplaceDb = useCallback((nextDb: AppDatabase) => {
+    dbRef.current = nextDb;
     saveLocalDatabase(nextDb);
     setDb(nextDb);
   }, []);
 
   const handleUpdateProgress = useCallback((record: StudentProgressRecord) => {
-    setDb((prev) => {
-      const idx = prev.progress.findIndex(
-        (p) =>
-          p.studentEmail.toLowerCase() === record.studentEmail.toLowerCase() &&
-          p.courseId === record.courseId
-      );
-      const nextProgress =
-        idx >= 0
-          ? prev.progress.map((p, i) => (i === idx ? record : p))
-          : [...prev.progress, record];
-      const nextDb: AppDatabase = { ...prev, progress: nextProgress };
-      saveLocalDatabase(nextDb);
+    const prev = dbRef.current;
+    const idx = prev.progress.findIndex(
+      (p) =>
+        p.studentEmail.toLowerCase() === record.studentEmail.toLowerCase() &&
+        p.courseId === record.courseId
+    );
+    const nextProgress =
+      idx >= 0
+        ? prev.progress.map((p, i) => (i === idx ? record : p))
+        : [...prev.progress, record];
+    const nextDb: AppDatabase = { ...prev, progress: nextProgress };
+    dbRef.current = nextDb;
+    saveLocalDatabase(nextDb);
+    setDb(nextDb);
 
-      if (prev.settings.appsScriptUrl) {
-        pushProgressToGoogleSheets(prev.settings.appsScriptUrl, record);
-      }
-      return nextDb;
-    });
+    if (prev.settings.appsScriptUrl) {
+      pushProgressToGoogleSheets(prev.settings.appsScriptUrl, record);
+    }
   }, []);
 
   const handleNavigate = useCallback((view: ActiveView, sectionId?: string) => {
@@ -195,7 +213,14 @@ export default function App() {
     setCart([]);
   }, []);
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = useMemo(
+    () =>
+      cart.reduce((sum, item) => {
+        const exists = db.courses.some((c) => c.id === item.courseId);
+        return exists ? sum + item.quantity : sum;
+      }, 0),
+    [cart, db.courses]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8FC] text-[#111026]">

@@ -448,8 +448,12 @@ export function HomePage({
                         <span className="text-[#0F025F] font-semibold">
                           {instructionText(course.instructionLang)}
                         </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{level}</span>
+                        {level && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{level}</span>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
                           {lessonCount} {t.courses.lessonsCount}
@@ -483,7 +487,7 @@ export function HomePage({
                             {t.courses.outcomesTitle}
                           </p>
                           <ul className="space-y-1.5">
-                            {outcomes.slice(0, 4).map((outcome, idx) => (
+                            {outcomes.map((outcome, idx) => (
                               <li
                                 key={idx}
                                 className="flex items-start gap-2.5 text-sm text-[#525370] leading-snug"
@@ -583,19 +587,13 @@ export function HomePage({
                 <figcaption className="mt-6 pt-5 border-t border-[#E2E4F0]">
                   <p className="text-sm font-bold text-[#0F025F]">{item.name}</p>
                   <p className="text-xs text-[#525370] mt-1">
-                    {lang === 'en' ? item.roleEn : item.roleId}
-                    {item.location && (
-                      <>
-                        <span aria-hidden="true"> · </span>
-                        <span>{item.location}</span>
-                      </>
-                    )}
-                    {item.courseName && (
-                      <>
-                        <span aria-hidden="true"> · </span>
-                        <span>{item.courseName}</span>
-                      </>
-                    )}
+                    {[
+                      lang === 'en' ? item.roleEn : item.roleId,
+                      item.location,
+                      item.courseName,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                 </figcaption>
               </figure>
@@ -732,10 +730,10 @@ export function HomePage({
                   <div>
                     <p className="text-xs text-[#9FA3C9]">{t.footer.emailLabel}</p>
                     <a
-                      href={`mailto:${db.settings.contactEmail}`}
+                      href={`mailto:${db.settings.contactEmail.trim()}`}
                       className="text-white hover:underline"
                     >
-                      {db.settings.contactEmail}
+                      {db.settings.contactEmail.trim()}
                     </a>
                   </div>
                 )}

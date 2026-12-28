@@ -115,13 +115,22 @@ export function CoursesTab({ db, onUpdateDb, onNotify, t }: CoursesTabProps) {
 
     const payload = {
       ...courseForm,
-      mudarrisName: courseForm.mudarrisName.trim(),
+      code: courseForm.code.trim(),
+      titleId: courseForm.titleId.trim(),
       titleEn: courseForm.titleEn.trim() || courseForm.titleId.trim(),
+      arabicTitle: courseForm.arabicTitle.trim(),
+      mudarrisName: courseForm.mudarrisName.trim(),
+      levelId: courseForm.levelId.trim(),
+      levelEn: courseForm.levelEn.trim() || courseForm.levelId.trim(),
+      descriptionId: courseForm.descriptionId.trim(),
       descriptionEn: courseForm.descriptionEn.trim() || courseForm.descriptionId.trim(),
       outcomesId,
       outcomesEn: outcomesEn.length > 0 ? outcomesEn : outcomesId,
+      coverImage: courseForm.coverImage.trim(),
+      evaluationUrl: courseForm.evaluationUrl.trim(),
+      certificateUrl: courseForm.certificateUrl.trim(),
       currency: courseForm.currency === 'USD' ? ('USD' as Currency) : ('IDR' as Currency),
-      price: Number(courseForm.price) || 0,
+      price: Math.max(0, Number(courseForm.price) || 0),
     };
 
     if (editingCourseId) {
@@ -162,6 +171,7 @@ export function CoursesTab({ db, onUpdateDb, onNotify, t }: CoursesTabProps) {
         ...s,
         courseIds: s.courseIds.filter((id) => id !== courseId),
       })),
+      progress: prev.progress.filter((p) => p.courseId !== courseId),
     }));
     onNotify(t.mudarris.common.deleted);
   };
@@ -195,8 +205,13 @@ export function CoursesTab({ db, onUpdateDb, onNotify, t }: CoursesTabProps) {
     const payload = {
       ...lessonForm,
       courseId: lessonFormCourseId,
+      titleId: lessonForm.titleId.trim(),
       titleEn: lessonForm.titleEn.trim() || lessonForm.titleId.trim(),
+      descriptionId: lessonForm.descriptionId.trim(),
       descriptionEn: lessonForm.descriptionEn.trim() || lessonForm.descriptionId.trim(),
+      youtubeUrl: lessonForm.youtubeUrl.trim(),
+      duration: lessonForm.duration.trim(),
+      quizUrl: lessonForm.quizUrl.trim(),
     };
 
     if (editingLessonId) {
@@ -223,6 +238,12 @@ export function CoursesTab({ db, onUpdateDb, onNotify, t }: CoursesTabProps) {
     onUpdateDb((prev) => ({
       ...prev,
       lessons: prev.lessons.filter((l) => l.id !== lessonId),
+      progress: prev.progress.map((p) => ({
+        ...p,
+        watchedLessonIds: p.watchedLessonIds.filter((id) => id !== lessonId),
+        completedQuizLessonIds: p.completedQuizLessonIds.filter((id) => id !== lessonId),
+        lastLessonId: p.lastLessonId === lessonId ? '' : p.lastLessonId,
+      })),
     }));
     onNotify(t.mudarris.common.deleted);
   };

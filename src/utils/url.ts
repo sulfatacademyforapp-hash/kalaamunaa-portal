@@ -71,7 +71,7 @@ export function extractGoogleDriveId(rawUrl: string): string | null {
     const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
     if (host !== 'drive.google.com') return null;
 
-    const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+    const fileMatch = parsed.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,})/);
     if (fileMatch && fileMatch[1]) return fileMatch[1];
 
     const idParam = parsed.searchParams.get('id');

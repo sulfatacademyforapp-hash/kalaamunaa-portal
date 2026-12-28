@@ -422,7 +422,7 @@ export function ContentTab({ db, onUpdateDb, onNotify, t }: ContentTabProps) {
                 <p className="text-sm text-[#111026] leading-relaxed">“{item.quoteId}”</p>
                 <p className="text-xs font-bold text-[#0F025F] mt-3">{item.name}</p>
                 <p className="text-xs text-[#525370]">
-                  {item.roleId} · {item.location}
+                  {[item.roleId, item.location].filter(Boolean).join(' · ')}
                 </p>
               </div>
               <div className="flex items-center gap-2 pt-2 border-t border-[#E2E4F0]">
