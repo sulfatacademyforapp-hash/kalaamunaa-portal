@@ -20,6 +20,7 @@ import {
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrl,
   normalizeWhatsAppNumber,
+  resolveDisplayImageUrl,
 } from '../utils/url';
 import { SafeImage } from './SafeImage';
 
@@ -113,7 +114,7 @@ export function HomePage({
             <div className="lg:col-span-6 relative">
               <div className="relative h-full min-h-[300px] lg:min-h-[420px] rounded-xl overflow-hidden border border-white/15 bg-[#0A0140]">
                 <SafeImage
-                  src={HERO_IMAGE}
+                  src={resolveDisplayImageUrl(db.settings.heroImageUrl) || HERO_IMAGE}
                   alt="Kalaamunaa Arabic Study Space"
                   className="w-full h-full object-cover"
                   fallbackLabel="كلامنا"

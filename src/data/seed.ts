@@ -20,6 +20,7 @@ export const INITIAL_SEED_DATA: AppDatabase = {
       'Kalaamunaa adalah platform kursus bahasa Arab online dengan bimbingan video sistematis, kuis terarah, dan pelacakan progres belajar per akun untuk penutur Indonesia maupun internasional.',
     heroDescriptionEn:
       'Kalaamunaa is an online Arabic language academy featuring structured video lessons, guided quizzes, and per-account progress tracking for Indonesian and international learners.',
+    heroImageUrl: HERO_IMAGE,
     aboutHeadingId: 'Metode belajar yang ramah pemula dan tetap mendalam',
     aboutHeadingEn: 'Beginner-friendly pedagogy with lasting grammatical depth',
     aboutBodyId:

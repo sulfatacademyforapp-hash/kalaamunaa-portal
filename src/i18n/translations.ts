@@ -264,6 +264,17 @@ export interface Translations {
       heroTaglineEn: string;
       heroDescId: string;
       heroDescEn: string;
+      heroImageTitle: string;
+      heroImageSubtitle: string;
+      heroImageUrlLabel: string;
+      heroImageUrlPlaceholder: string;
+      heroImageUploadBtn: string;
+      heroImageResetBtn: string;
+      heroImageSpecLabel: string;
+      heroImageSpecText: string;
+      heroImageUploadHint: string;
+      heroImageUploadSuccess: string;
+      heroImageUploadError: string;
       aboutHeadingId: string;
       aboutHeadingEn: string;
       aboutBodyId: string;
@@ -602,6 +613,19 @@ export const translations: Record<Lang, Translations> = {
         heroTaglineEn: 'Hero Headline (English)',
         heroDescId: 'Deskripsi Utama (Indonesia)',
         heroDescEn: 'Hero Description (English)',
+        heroImageTitle: 'Gambar Utama Beranda (Hero Banner)',
+        heroImageSubtitle: 'Ganti gambar utama yang tampil di sisi kanan banner halaman depan.',
+        heroImageUrlLabel: 'Link Gambar (URL / Google Drive)',
+        heroImageUrlPlaceholder: 'https://... atau biarkan kosong untuk gambar bawaan',
+        heroImageUploadBtn: 'Upload Gambar',
+        heroImageResetBtn: 'Kembalikan Bawaan',
+        heroImageSpecLabel: 'Ukuran yang sesuai:',
+        heroImageSpecText:
+          '1200 × 900 px (rasio 4:3, landscape) atau 1200 × 800 px (3:2). Format JPG, PNG, atau WebP. Hindari menaruh objek penting di pojok kiri bawah karena tertutup logo Kalaamunaa.',
+        heroImageUploadHint:
+          'Gambar yang diupload langsung akan dikompresi otomatis agar aman tersinkron ke Google Sheets. Untuk ketajaman maksimal, gunakan link URL HTTPS atau Google Drive (akses berbagi: Anyone with the link).',
+        heroImageUploadSuccess: 'Gambar siap digunakan. Klik tombol Simpan di bawah untuk menerapkan.',
+        heroImageUploadError: 'Gambar gagal diproses. Gunakan file JPG/PNG/WebP lain atau tempel link URL.',
         aboutHeadingId: 'Judul Tentang Kursus (Indonesia)',
         aboutHeadingEn: 'About Heading (English)',
         aboutBodyId: 'Isi Tentang Kursus (Indonesia)',
@@ -944,6 +968,19 @@ export const translations: Record<Lang, Translations> = {
         heroTaglineEn: 'Hero Headline (English)',
         heroDescId: 'Hero Description (Indonesian)',
         heroDescEn: 'Hero Description (English)',
+        heroImageTitle: 'Homepage Hero Image',
+        heroImageSubtitle: 'Customize the featured image shown on the right side of the homepage hero banner.',
+        heroImageUrlLabel: 'Image Link (URL / Google Drive)',
+        heroImageUrlPlaceholder: 'https://... or leave empty for default image',
+        heroImageUploadBtn: 'Upload Image',
+        heroImageResetBtn: 'Reset to Default',
+        heroImageSpecLabel: 'Recommended size:',
+        heroImageSpecText:
+          '1200 × 900 px (4:3 landscape) or 1200 × 800 px (3:2). JPG, PNG, or WebP. Avoid placing key details in the bottom-left corner where the Kalaamunaa logo badge sits.',
+        heroImageUploadHint:
+          'Directly uploaded images are automatically resized and compressed to sync safely with Google Sheets. For maximum sharpness, use an HTTPS or Google Drive image link (shared as Anyone with the link).',
+        heroImageUploadSuccess: 'Image ready. Click Save below to apply.',
+        heroImageUploadError: 'Could not process this image file. Try another JPG/PNG/WebP or paste an image URL.',
         aboutHeadingId: 'About Heading (Indonesian)',
         aboutHeadingEn: 'About Heading (English)',
         aboutBodyId: 'About Description (Indonesian)',

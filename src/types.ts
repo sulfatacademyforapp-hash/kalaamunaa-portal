@@ -94,6 +94,7 @@ export interface SiteSettings {
   heroTaglineEn: string;
   heroDescriptionId: string;
   heroDescriptionEn: string;
+  heroImageUrl: string;
   contactEmail: string;
   appsScriptUrl: string;
   highlight1TitleId: string;

@@ -23,6 +23,29 @@ export function getSafeHref(rawUrl: string): string | undefined {
 }
 
 /**
+ * Resolves a displayable image URL safely (supports local paths, HTTPS URLs,
+ * raster data URLs for uploaded images, and Google Drive share links).
+ */
+export function resolveDisplayImageUrl(rawUrl: string): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  // Allow safe raster image data URLs only (block SVG data URLs)
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  // Convert Google Drive sharing links into direct thumbnail image URLs
+  const driveId = extractGoogleDriveId(trimmed);
+  if (driveId) {
+    return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+  }
+
+  return isSafeHttpUrl(trimmed) ? trimmed : '';
+}
+
+/**
  * Extracts a YouTube video ID from common YouTube URL formats or a bare 11-char ID.
  */
 export function extractYouTubeId(rawUrl: string): string | null {
