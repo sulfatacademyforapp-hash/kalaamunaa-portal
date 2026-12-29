@@ -86,13 +86,6 @@ export function Navbar({
           >
             {t.nav.ecourse}
           </button>
-          <button
-            type="button"
-            onClick={() => handleLink('mudarris')}
-            className={navLinkClass(activeView === 'mudarris')}
-          >
-            {t.nav.mudarris}
-          </button>
         </nav>
 
         {/* Zone 3: Language toggle + Cart + Mobile menu */}
@@ -181,28 +174,17 @@ export function Navbar({
           >
             {t.nav.testimonials}
           </button>
-          <div className="pt-2 mt-2 border-t border-[#E2E4F0] grid grid-cols-2 gap-2">
+          <div className="pt-2 mt-2 border-t border-[#E2E4F0]">
             <button
               type="button"
               onClick={() => handleLink('ecourse')}
-              className={`px-3 py-2.5 text-sm font-semibold rounded-lg border text-center ${
+              className={`w-full px-3 py-2.5 text-sm font-semibold rounded-lg border text-center cursor-pointer ${
                 activeView === 'ecourse'
                   ? 'bg-[#0F025F] text-white border-[#0F025F]'
                   : 'bg-[#F4F5FB] text-[#0F025F] border-[#E2E4F0]'
               }`}
             >
               {t.nav.ecourse}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLink('mudarris')}
-              className={`px-3 py-2.5 text-sm font-semibold rounded-lg border text-center ${
-                activeView === 'mudarris'
-                  ? 'bg-[#0F025F] text-white border-[#0F025F]'
-                  : 'bg-[#F4F5FB] text-[#0F025F] border-[#E2E4F0]'
-              }`}
-            >
-              {t.nav.mudarris}
             </button>
           </div>
         </div>

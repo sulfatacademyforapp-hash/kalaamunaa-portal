@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Database,
@@ -27,6 +27,8 @@ interface MudarrisPortalProps {
   onReplaceDb: (newDb: AppDatabase) => void;
   onNotify: (msg: string) => void;
   onBackHome: () => void;
+  initialAuthenticated?: boolean;
+  onLogout?: () => void;
   t: Translations;
 }
 
@@ -36,15 +38,23 @@ export function MudarrisPortal({
   onReplaceDb,
   onNotify,
   onBackHome,
+  initialAuthenticated = false,
+  onLogout,
   t,
 }: MudarrisPortalProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [checking, setChecking] = useState(false);
   const [activeTab, setActiveTab] = useState<MudarrisTab>('courses');
   const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    if (initialAuthenticated) {
+      setIsAuthenticated(true);
+    }
+  }, [initialAuthenticated]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,7 +221,10 @@ export function MudarrisPortal({
 
             <button
               type="button"
-              onClick={() => setIsAuthenticated(false)}
+              onClick={() => {
+                setIsAuthenticated(false);
+                if (onLogout) onLogout();
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F025F] bg-white rounded-lg hover:bg-[#ECEEF9] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />

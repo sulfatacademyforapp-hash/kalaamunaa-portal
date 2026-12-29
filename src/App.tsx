@@ -53,6 +53,7 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(readInitialCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [buyNowCourse, setBuyNowCourse] = useState<Course | null>(null);
+  const [mudarrisAuthenticated, setMudarrisAuthenticated] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const dbRef = useRef<AppDatabase>(db);
   const toastTimerRef = useRef<number | null>(null);
@@ -170,6 +171,9 @@ export default function App() {
   }, []);
 
   const handleNavigate = useCallback((view: ActiveView, sectionId?: string) => {
+    if (view !== 'mudarris') {
+      setMudarrisAuthenticated(false);
+    }
     setActiveView(view);
     if (view === 'home' && sectionId) {
       window.setTimeout(() => {
@@ -253,17 +257,28 @@ export default function App() {
             db={db}
             lang={lang}
             onUpdateProgress={handleUpdateProgress}
+            onMudarrisLogin={() => {
+              setMudarrisAuthenticated(true);
+              setActiveView('mudarris');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             t={t}
           />
         )}
 
-        {activeView === 'mudarris' && (
+        {activeView === 'mudarris' && mudarrisAuthenticated && (
           <MudarrisPortal
             db={db}
             onUpdateDb={handleUpdateDb}
             onReplaceDb={handleReplaceDb}
             onNotify={notify}
             onBackHome={() => handleNavigate('home')}
+            initialAuthenticated
+            onLogout={() => {
+              setMudarrisAuthenticated(false);
+              setActiveView('ecourse');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             t={t}
           />
         )}

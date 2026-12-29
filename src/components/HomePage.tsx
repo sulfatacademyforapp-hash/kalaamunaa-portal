@@ -693,15 +693,6 @@ export function HomePage({
                     {t.nav.ecourse}
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('mudarris')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    {t.nav.mudarris}
-                  </button>
-                </li>
               </ul>
             </div>
 

@@ -21,6 +21,7 @@ import {
 import { Translations } from '../i18n/translations';
 import { KALAAMUNAA_LOGO } from '../data/seed';
 import { getSafeHref, getVideoEmbedUrl } from '../utils/url';
+import { verifyMudarrisCredentials } from '../utils/auth';
 
 function getMaxUnlockedIndex(
   lessons: { id: string }[],
@@ -38,6 +39,7 @@ interface ECoursePortalProps {
   db: AppDatabase;
   lang: Lang;
   onUpdateProgress: (record: StudentProgressRecord) => void;
+  onMudarrisLogin: () => void;
   t: Translations;
 }
 
@@ -45,11 +47,13 @@ export function ECoursePortal({
   db,
   lang,
   onUpdateProgress,
+  onMudarrisLogin,
   t,
 }: ECoursePortalProps) {
   const [emailInput, setEmailInput] = useState('');
   const [codeInput, setCodeInput] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [checkingLogin, setCheckingLogin] = useState(false);
   const [activeStudentId, setActiveStudentId] = useState<string | null>(null);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -135,37 +139,53 @@ export function ECoursePortal({
     [courseLessons, currentProgress]
   );
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEmail = emailInput.trim().toLowerCase();
-    const cleanCode = codeInput.trim().toLowerCase();
-
-    const matched = db.students.find(
-      (s) =>
-        s.email.trim().toLowerCase() === cleanEmail &&
-        s.classCode.trim().toLowerCase() === cleanCode
-    );
-
-    if (!matched) {
-      setLoginError(t.ecourse.loginError);
-      return;
-    }
-
+    setCheckingLogin(true);
     setLoginError('');
-    setActiveStudentId(matched.id);
-    setShowFinalPanel(false);
 
-    const assigned = db.courses.filter(
-      (c) =>
-        matched.courseIds.includes(c.id) ||
-        c.code.trim().toLowerCase() === matched.classCode.trim().toLowerCase()
-    );
-    if (assigned.length > 0) {
-      setSelectedCourseId(assigned[0].id);
-      setSelectedLessonId(pickResumeLesson(matched, assigned[0]));
-    } else {
-      setSelectedCourseId(null);
-      setSelectedLessonId(null);
+    try {
+      const isMudarris = await verifyMudarrisCredentials(emailInput, codeInput);
+      if (isMudarris) {
+        setEmailInput('');
+        setCodeInput('');
+        setLoginError('');
+        onMudarrisLogin();
+        return;
+      }
+
+      const cleanEmail = emailInput.trim().toLowerCase();
+      const cleanCode = codeInput.trim().toLowerCase();
+
+      const matched = db.students.find(
+        (s) =>
+          s.email.trim().toLowerCase() === cleanEmail &&
+          s.classCode.trim().toLowerCase() === cleanCode
+      );
+
+      if (!matched) {
+        setLoginError(t.ecourse.loginError);
+        return;
+      }
+
+      setLoginError('');
+      setActiveStudentId(matched.id);
+      setShowFinalPanel(false);
+
+      const assigned = db.courses.filter(
+        (c) =>
+          matched.courseIds.includes(c.id) ||
+          c.code.trim().toLowerCase() === matched.classCode.trim().toLowerCase()
+      );
+      if (assigned.length > 0) {
+        setSelectedCourseId(assigned[0].id);
+        setSelectedLessonId(pickResumeLesson(matched, assigned[0]));
+      } else {
+        setSelectedCourseId(null);
+        setSelectedLessonId(null);
+      }
+    } finally {
+      setCheckingLogin(false);
     }
   };
 
@@ -334,7 +354,8 @@ export function ECoursePortal({
               </label>
               <input
                 id="ecourse-email"
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
@@ -353,6 +374,7 @@ export function ECoursePortal({
               <input
                 id="ecourse-code"
                 type="text"
+                autoComplete="off"
                 required
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
@@ -369,7 +391,8 @@ export function ECoursePortal({
 
             <button
               type="submit"
-              className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors cursor-pointer"
+              disabled={checkingLogin}
+              className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#0F025F] rounded-lg hover:bg-[#180878] transition-colors disabled:opacity-60 cursor-pointer"
             >
               {t.ecourse.enterBtn}
             </button>
